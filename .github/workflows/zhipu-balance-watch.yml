@@ -1,0 +1,57 @@
+name: zhipu-balance-watch
+
+# 智谱余额独立监控（2026-11-30 余额耗尽三天漏检后新增）
+# 每天北京时间 09:10 用最小请求探测 glm-5.3-flash；
+# 探测失败（1113 余额不足 / 密钥失效 / 接口异常）时本 workflow 失败，
+# GitHub 会向账号邮箱发送 Actions 失败通知。
+# 前置条件：仓库 Settings → Secrets and variables → Actions 中配置 ZHIPU_API_KEY。
+
+on:
+  schedule:
+    - cron: '10 1 * * *'  # UTC 01:10 = 北京时间 09:10
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 探测 GLM 可用性
+        env:
+          ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.error, urllib.request
+
+          key = os.environ.get('ZHIPU_API_KEY', '').strip()
+          if not key:
+              print('ZHIPU_API_KEY 未配置：请到 仓库 Settings → Secrets → Actions 添加')
+              sys.exit(0)
+
+          body = {
+              'model': 'glm-5.3-flash',
+              'messages': [{'role': 'user', 'content': '回复OK两个字母即可'}],
+              'max_tokens': 512,
+              'temperature': 0.1,
+          }
+          req = urllib.request.Request(
+              'https://open.bigmodel.cn/api/paas/v4/chat/completions',
+              data=json.dumps(body).encode('utf-8'),
+              headers={'Authorization': 'Bearer ' + key,
+                       'Content-Type': 'application/json'},
+              method='POST')
+          try:
+              with urllib.request.urlopen(req, timeout=60) as resp:
+                  data = json.loads(resp.read().decode('utf-8'))
+          except urllib.error.HTTPError as e:
+              text = e.read().decode('utf-8', 'replace')
+              print('HTTP', e.code, text[:300])
+              if e.code == 429 or '1113' in text or '余额' in text:
+                  sys.exit('智谱余额不足或无可用资源包——请立即充值')
+              sys.exit('智谱接口异常——请检查密钥是否失效')
+          except Exception as e:
+              sys.exit('智谱探测网络异常: %s' % e)
+          usage = data.get('usage', {})
+          print('GLM 正常, total_tokens =', usage.get('total_tokens'))
+          PY
