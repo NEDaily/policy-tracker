@@ -1068,21 +1068,21 @@ def main():
     log.info('恢复监控 %d 项，恢复入库 %d 条', len(WATCH_RECOVER), rec_n)
 
     new_count = len(new_entries)
-    # 防呆（2026-11-30 余额耗尽三天漏检的教训）：GLM 全部失败或密钥缺失时，
-    # 版头冻结不刷新——版头时间是用户唯一的健康信号，绝不能照常刷“新增0”制造假象
+    # 防呆（2026-11-30 余额耗尽三天漏检的教训）：更新失败时版头不再照常显示，
+    # 而是标注「（更新失败，请联系管理员）」，避免“新增0”的正常假象
     glm_broken = (not api_key) or (glm_calls > 0 and err_glm == glm_calls)
     if glm_broken:
-        log.error('[GLM故障] %s，版头冻结不刷新——请立即检查智谱余额/密钥',
+        log.error('[GLM故障] %s，版头将标注更新失败——请立即检查智谱余额/密钥',
                   ('全部 %d 次研判失败（末错：%s）' % (glm_calls, (last_glm_err or '')[:120]))
                   if api_key else '密钥缺失，一次研判都没跑')
-    updated_at = None if (glm_broken and new_count == 0) else ts
-    if updated_at is not None:
-        data_text = re.sub(r"window\.POLICY_UPDATED_AT = '[^']*';",
-                           "window.POLICY_UPDATED_AT = '%s';" % updated_at,
-                           data_text, count=1)
-        data_text = re.sub(r'window\.POLICY_UPDATED_COUNT = \d+;',
-                           'window.POLICY_UPDATED_COUNT = %d;' % new_count,
-                           data_text, count=1)
+    update_fail = (glm_broken or ok_ch == 0) and new_count == 0
+    updated_at = '%s（更新失败，请联系管理员）' % ts if update_fail else ts
+    data_text = re.sub(r"window\.POLICY_UPDATED_AT = '[^']*';",
+                       "window.POLICY_UPDATED_AT = '%s';" % updated_at,
+                       data_text, count=1)
+    data_text = re.sub(r'window\.POLICY_UPDATED_COUNT = \d+;',
+                       'window.POLICY_UPDATED_COUNT = %d;' % new_count,
+                       data_text, count=1)
     if new_entries:
         blocks = ',\n'.join(build_entry_js(e) for e in new_entries)
         pos = data_text.rfind('\n];')
@@ -1095,9 +1095,8 @@ def main():
         for e in new_entries:
             log.info('[dry] %s\n%s\n', e['id'], build_entry_js(e))
         return 0
-    if updated_at is not None or new_entries:
-        with open(DATA_FILE, 'w', encoding='utf-8') as f:
-            f.write(data_text)
+    with open(DATA_FILE, 'w', encoding='utf-8') as f:
+        f.write(data_text)
 
     # 资源跟踪板块联动（全自动）：①新竞配完成条目回填 done ②周度全库对账
     # ③省级竞配方案 → GLM 提取各市指标 → 更新 quota；有变动独立推送
@@ -1116,7 +1115,9 @@ def main():
         log.info('资源跟踪数据推送%s：%s', '成功' if ok else '未完成', info)
 
     if glm_broken:
-        status = '异常(GLM全部失败-版头冻结)'
+        status = '异常(GLM全部失败-版头已标注)'
+    elif ok_ch == 0:
+        status = '异常(渠道全部失败-版头已标注)'
     else:
         status = '完成' if not fail_list and err_glm == 0 else (
             '完成(部分异常)' if new_count or ok_ch else '异常')
@@ -1135,8 +1136,8 @@ def main():
     if not os.path.exists(RUNLOG_FILE):
         with open(RUNLOG_FILE, 'w', encoding='utf-8') as f:
             f.write('# 每日任务运行日志（云端 GitHub Actions）\n\n'
-                    '每天 14:30（北京时间）自动运行；每次运行刷新版头（GLM 全部失败时版头冻结，'
-                    '版头停更即故障信号）；本地任务留痕见任务清单「每日任务运行日志」小节。\n\n')
+                    '每天 14:30（北京时间）自动运行；每次运行刷新版头（更新失败时版头标注'
+                    '「更新失败，请联系管理员」，即故障信号）；本地任务留痕见任务清单「每日任务运行日志」小节。\n\n')
     with open(RUNLOG_FILE, 'a', encoding='utf-8') as f:
         f.write(log_line + '\n')
 
@@ -1144,8 +1145,9 @@ def main():
     if ghenv:
         with open(ghenv, 'a', encoding='utf-8') as f:
             f.write('NEW_COUNT=%d\nRUN_TS=%s\n' % (new_count, ts))
-    log.info('[完成] 新增 %d 条；版头已刷新为 %s / 新增 %d 条',
-             new_count, updated_at, new_count)
+    (log.error if update_fail else log.info)(
+        '[%s] 新增 %d 条；版头 = %s',
+        '更新失败' if update_fail else '完成', new_count, updated_at)
     return 0
 
 
