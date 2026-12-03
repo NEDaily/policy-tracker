@@ -999,6 +999,7 @@ def main():
     log.info('正文可用 %d/%d', len(articles), len(all_cands))
 
     new_entries, rejected, glm_calls, err_glm = [], [], 0, 0
+    last_glm_err = None
     key_used = False
     for c in all_cands:
         if len(new_entries) >= 40 or glm_calls >= args.max_glm:
@@ -1016,6 +1017,7 @@ def main():
         obj, gerr = glm_call(api_key, user)
         if gerr:
             err_glm += 1
+            last_glm_err = gerr
         if obj is None:
             log.info('GLM 解析失败(%s) → %s', (gerr or '模型返回空/非JSON')[:100],
                      c['title'][:40])
@@ -1066,13 +1068,21 @@ def main():
     log.info('恢复监控 %d 项，恢复入库 %d 条', len(WATCH_RECOVER), rec_n)
 
     new_count = len(new_entries)
-    updated_at = ts
-    data_text = re.sub(r"window\.POLICY_UPDATED_AT = '[^']*';",
-                       "window.POLICY_UPDATED_AT = '%s';" % updated_at,
-                       data_text, count=1)
-    data_text = re.sub(r'window\.POLICY_UPDATED_COUNT = \d+;',
-                       'window.POLICY_UPDATED_COUNT = %d;' % new_count,
-                       data_text, count=1)
+    # 防呆（2026-11-30 余额耗尽三天漏检的教训）：GLM 全部失败或密钥缺失时，
+    # 版头冻结不刷新——版头时间是用户唯一的健康信号，绝不能照常刷“新增0”制造假象
+    glm_broken = (not api_key) or (glm_calls > 0 and err_glm == glm_calls)
+    if glm_broken:
+        log.error('[GLM故障] %s，版头冻结不刷新——请立即检查智谱余额/密钥',
+                  ('全部 %d 次研判失败（末错：%s）' % (glm_calls, (last_glm_err or '')[:120]))
+                  if api_key else '密钥缺失，一次研判都没跑')
+    updated_at = None if (glm_broken and new_count == 0) else ts
+    if updated_at is not None:
+        data_text = re.sub(r"window\.POLICY_UPDATED_AT = '[^']*';",
+                           "window.POLICY_UPDATED_AT = '%s';" % updated_at,
+                           data_text, count=1)
+        data_text = re.sub(r'window\.POLICY_UPDATED_COUNT = \d+;',
+                           'window.POLICY_UPDATED_COUNT = %d;' % new_count,
+                           data_text, count=1)
     if new_entries:
         blocks = ',\n'.join(build_entry_js(e) for e in new_entries)
         pos = data_text.rfind('\n];')
@@ -1085,8 +1095,9 @@ def main():
         for e in new_entries:
             log.info('[dry] %s\n%s\n', e['id'], build_entry_js(e))
         return 0
-    with open(DATA_FILE, 'w', encoding='utf-8') as f:
-        f.write(data_text)
+    if updated_at is not None or new_entries:
+        with open(DATA_FILE, 'w', encoding='utf-8') as f:
+            f.write(data_text)
 
     # 资源跟踪板块联动（全自动）：①新竞配完成条目回填 done ②周度全库对账
     # ③省级竞配方案 → GLM 提取各市指标 → 更新 quota；有变动独立推送
@@ -1104,19 +1115,28 @@ def main():
                                 '资源跟踪自动更新 %s（腾讯云）' % ts)
         log.info('资源跟踪数据推送%s：%s', '成功' if ok else '未完成', info)
 
-    status = '完成' if not fail_list and err_glm == 0 else (
-        '完成(部分异常)' if new_count or ok_ch else '异常')
-    log_line = ('- [%s] %s 新增%d条｜渠道 成功%d/%d｜候选%d｜GLM %d次｜%s'
+    if glm_broken:
+        status = '异常(GLM全部失败-版头冻结)'
+    else:
+        status = '完成' if not fail_list and err_glm == 0 else (
+            '完成(部分异常)' if new_count or ok_ch else '异常')
+    if not api_key:
+        glm_note = 'GLM未运行(密钥缺失)'
+    else:
+        glm_note = 'GLM %d次' % glm_calls
+        if err_glm:
+            glm_note += '，失败%d（末错：%s）' % (err_glm, (last_glm_err or '')[:80])
+    log_line = ('- [%s] %s 新增%d条｜渠道 成功%d/%d｜候选%d｜%s｜%s'
                 % (status, ts, new_count, ok_ch, len(channels),
-                   len(all_cands), glm_calls,
+                   len(all_cands), glm_note,
                    ('失败渠道：' + '、'.join(fail_list[:8])) if fail_list else '渠道全部正常'))
     if wind_changes:
         log_line += '｜资源跟踪 ' + '；'.join(wind_changes[:3])
     if not os.path.exists(RUNLOG_FILE):
         with open(RUNLOG_FILE, 'w', encoding='utf-8') as f:
             f.write('# 每日任务运行日志（云端 GitHub Actions）\n\n'
-                    '每天 14:30（北京时间）自动运行；每次运行无论有无新增都刷新版头'
-                    '并推送。本地任务留痕见任务清单「每日任务运行日志」小节。\n\n')
+                    '每天 14:30（北京时间）自动运行；每次运行刷新版头（GLM 全部失败时版头冻结，'
+                    '版头停更即故障信号）；本地任务留痕见任务清单「每日任务运行日志」小节。\n\n')
     with open(RUNLOG_FILE, 'a', encoding='utf-8') as f:
         f.write(log_line + '\n')
 
