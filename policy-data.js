@@ -26,8 +26,8 @@
 /* 版头两字段：POLICY_UPDATED_AT 每次每日任务运行完成后刷新为本次运行时刻
    （无论有无新增，用于证明检索确已执行）；POLICY_UPDATED_COUNT 为本次新增
    条数（无新增置 0，修改/删除不计）。存量补录类手动入库不动两字段。 */
-window.POLICY_UPDATED_AT = '2026-12-09 14:30';
-window.POLICY_UPDATED_COUNT = 0;
+window.POLICY_UPDATED_AT = '2026-12-10 14:30';
+window.POLICY_UPDATED_COUNT = 1;
 window.POLICY_SEED = [
   {
     id:'s1', level:'national', field:'pricing', top:true,
@@ -1519,5 +1519,15 @@ window.POLICY_SEED = [
     ref:'发改办能源〔2026〕814号全文',
     status:'key',
     createdAt:'2026-12-03'
+  },
+  {
+    id:'d20261210-1', level:'national', field:'other', top:false,
+    title:'国家能源局关于修订印发《承装（修、试）电力设施许可证注销管理办法》的通知',
+    docno:'国能发资质规〔2026〕102号', org:'国家能源局', date:'2026-11-24',
+    url:'http://www.nea.gov.cn/20261209/d059a729d22d44f9abcdfa98100fdd0b/c.html',
+    digest:'国家能源局修订印发《承装（修、试）电力设施许可证注销管理办法》，印发各派出机构遵照执行，以进一步规范承装（修、试）电力设施许可管理；2021年发布的《承装（修、试）电力设施许可证注销管理办法》（国能发资质规〔2021〕48号）同时废止。',
+    impact:'承装修试电力设施许可注销规则更新，影响辽宁新能源项目电气安装、检修及并网施工企业的资质准入与退出管理。',
+    ref:'国能发资质规〔2026〕102号全文',
+    createdAt:'2026-12-10'
   }
 ];
