@@ -26,8 +26,8 @@
 /* 版头两字段：POLICY_UPDATED_AT 每次每日任务运行完成后刷新为本次运行时刻
    （无论有无新增，用于证明检索确已执行）；POLICY_UPDATED_COUNT 为本次新增
    条数（无新增置 0，修改/删除不计）。存量补录类手动入库不动两字段。 */
-window.POLICY_UPDATED_AT = '2026-12-13 20:00';
-window.POLICY_UPDATED_COUNT = 0;
+window.POLICY_UPDATED_AT = '2026-12-14 14:30';
+window.POLICY_UPDATED_COUNT = 1;
 window.POLICY_SEED = [
   {
     id:'s1', level:'national', field:'pricing', top:true,
@@ -1529,5 +1529,16 @@ window.POLICY_SEED = [
     impact:'承装修试电力设施许可注销规则更新，影响辽宁新能源项目电气安装、检修及并网施工企业的资质准入与退出管理。',
     ref:'国能发资质规〔2026〕102号全文',
     createdAt:'2026-12-10'
+  },
+  {
+    id:'d20261214-1', level:'national', field:'procedure', top:false,
+    stage:'other',
+    title:'2026年第47期电力业务许可公告',
+    docno:'', org:'国家能源局东北监管局', date:'2026-12-07',
+    url:'https://dbj.nea.gov.cn/dtyw/tzgg/202612/t20261210_314124.html',
+    digest:'东北能源监管局公告2026年11月30日至12月06日电力业务许可审批结果：华电榆树38.8MW风电、富裕元盛40MW光伏新申请准予许可，国能长岭300MW风电、阜新发电注销200MW火电等准予变更，昌图辽能协鑫49.5MW风电机组续期运行至2030年12月13日，另含输电供电类及承装修试许可名单。',
+    impact:'电力业务许可为新能源机组投运发电的法定凭证，昌图风电续期至2030年12月13日等结果影响辽宁存量项目合规运营，承装修试许可审批关系辽宁电力建设市场准入。',
+    ref:'2026年第47期电力业务许可公告全文',
+    createdAt:'2026-12-14'
   }
 ];
