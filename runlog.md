@@ -85,3 +85,4 @@
 - [完成(部分异常)] 2026-12-13 20:00 新增0条｜渠道 成功79/85｜候选80｜GLM 60次｜失败渠道：市水利局(www.yingkou.gov.cn)、市发展改革委(fgw.fuxin.gov.cn)、市水利局(slj.fuxin.gov.cn)、市生态环境局(sthj.fuxin.gov.cn)、市自然资源局(zrzy.fuxin.gov.cn)、市林业和草原局(www.chaoyang.gov.cn)
 - [完成(部分异常)] 2026-12-14 14:30 新增1条｜渠道 成功83/85｜候选80｜GLM 60次｜失败渠道：市水利局(www.yingkou.gov.cn)、市林业和草原局(www.chaoyang.gov.cn)
 - [完成(部分异常)] 2026-12-15 14:30 新增0条｜渠道 成功82/85｜候选80｜GLM 60次｜失败渠道：市水利局(www.yingkou.gov.cn)、市林业和草原局(www.chaoyang.gov.cn)、市发展改革委(fsfgw.fushun.gov.cn)
+- [完成(部分异常)] 2026-12-16 14:30 新增0条｜渠道 成功82/85｜候选80｜GLM 60次｜失败渠道：市水利局(www.yingkou.gov.cn)、市林业和草原局(www.chaoyang.gov.cn)、市水务局(fsswj.fushun.gov.cn)
