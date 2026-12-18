@@ -26,8 +26,8 @@
 /* 版头两字段：POLICY_UPDATED_AT 每次每日任务运行完成后刷新为本次运行时刻
    （无论有无新增，用于证明检索确已执行）；POLICY_UPDATED_COUNT 为本次新增
    条数（无新增置 0，修改/删除不计）。存量补录类手动入库不动两字段。 */
-window.POLICY_UPDATED_AT = '2026-12-17 14:30';
-window.POLICY_UPDATED_COUNT = 0;
+window.POLICY_UPDATED_AT = '2026-12-18 14:30';
+window.POLICY_UPDATED_COUNT = 1;
 window.POLICY_SEED = [
   {
     id:'s1', level:'national', field:'pricing', top:true,
@@ -1540,5 +1540,16 @@ window.POLICY_SEED = [
     impact:'电力业务许可为新能源机组投运发电的法定凭证，昌图风电续期至2030年12月13日等结果影响辽宁存量项目合规运营，承装修试许可审批关系辽宁电力建设市场准入。',
     ref:'2026年第47期电力业务许可公告全文',
     createdAt:'2026-12-14'
+  },
+  {
+    id:'d20261218-1', level:'national', field:'other', top:true,
+    title:'关于核发核电零碳电力证书的通知',
+    docno:'发改能源〔2026〕1770号', org:'国家发展改革委、国家能源局', date:'2026-12-04',
+    url:'https://www.ndrc.gov.cn/xwdt/tzgg/202612/t20261217_1410679.html',
+    digest:'国家发展改革委、国家能源局印发通知，在全国范围核发核电零碳电力证书，由国家能源局电力业务资质管理中心依托国家绿证核发交易系统按月核发，1个证书对应1000千瓦时核电电量，证书有效期2年，与可再生能源绿色电力证书独立核发管理、分开统计、共用账户，暂不交易，自2027年1月1日起施行。',
+    impact:'辽宁可再生能源绿证持有人将与核电零碳证书共用账户，省级能源主管部门承担核电项目建档立卡审核职责，绿证与核电证书分开统计核发，影响可再生能源消费声明的证书管理。',
+    ref:'发改能源〔2026〕1770号全文',
+    status:'key',
+    createdAt:'2026-12-18'
   }
 ];
