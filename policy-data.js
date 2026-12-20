@@ -26,7 +26,7 @@
 /* 版头两字段：POLICY_UPDATED_AT 每次每日任务运行完成后刷新为本次运行时刻
    （无论有无新增，用于证明检索确已执行）；POLICY_UPDATED_COUNT 为本次新增
    条数（无新增置 0，修改/删除不计）。存量补录类手动入库不动两字段。 */
-window.POLICY_UPDATED_AT = '2026-12-19 14:30';
+window.POLICY_UPDATED_AT = '2026-12-20 14:30';
 window.POLICY_UPDATED_COUNT = 1;
 window.POLICY_SEED = [
   {
@@ -1562,5 +1562,16 @@ window.POLICY_SEED = [
     ref:'国能综通新能〔2026〕107号全文',
     status:'key',
     createdAt:'2026-12-19'
+  },
+  {
+    id:'d20261220-1', level:'national', field:'procedure', top:false,
+    stage:'other',
+    title:'2026年第48期电力业务许可公告',
+    docno:'', org:'国家能源局东北监管局', date:'2026-12-14',
+    url:'https://dbj.nea.gov.cn/dtyw/tzgg/202612/t20261217_314595.html',
+    digest:'国家能源局东北监管局公告2026年12月07日至12月13日审查通过的告知承诺制企业、注销许可企业、重新核定许可等级企业名单，含发电类及承装（修、试）电力设施许可，其中营口上电电力新能源有限公司80MW风电机组投入运营准予变更，辽宁华电铁岭发电有限公司注销300MW火电机组许可。',
+    impact:'营口上电80MW风电机组投入运营获发电类许可变更，公告涉及辽宁多家发电及承装修试企业许可新申请、变更、延续和注销事项。',
+    ref:'2026年第48期电力业务许可公告全文',
+    createdAt:'2026-12-20'
   }
 ];
