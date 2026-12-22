@@ -26,8 +26,8 @@
 /* 版头两字段：POLICY_UPDATED_AT 每次每日任务运行完成后刷新为本次运行时刻
    （无论有无新增，用于证明检索确已执行）；POLICY_UPDATED_COUNT 为本次新增
    条数（无新增置 0，修改/删除不计）。存量补录类手动入库不动两字段。 */
-window.POLICY_UPDATED_AT = '2026-12-21 14:30';
-window.POLICY_UPDATED_COUNT = 0;
+window.POLICY_UPDATED_AT = '2026-12-22 14:30';
+window.POLICY_UPDATED_COUNT = 2;
 window.POLICY_SEED = [
   {
     id:'s1', level:'national', field:'pricing', top:true,
@@ -1573,5 +1573,24 @@ window.POLICY_SEED = [
     impact:'营口上电80MW风电机组投入运营获发电类许可变更，公告涉及辽宁多家发电及承装修试企业许可新申请、变更、延续和注销事项。',
     ref:'2026年第48期电力业务许可公告全文',
     createdAt:'2026-12-20'
+  },
+  {
+    id:'d20261222-1', level:'national', field:'pricing', top:false,
+    title:'国家能源局关于电力市场典型违规案件的通报',
+    docno:'', org:'国家能源局', date:'2026-12-21',
+    url:'https://www.nea.gov.cn/20261221/9d8d5a6c1f8b44f0869e19ae0ebea989/c.html',
+    digest:'国家能源局通报查处的一批电力市场串通报价、集中报价等违法违规案件中的6起典型案例，涉及吉林、福建、山东、安徽、重庆、新疆，包括发电企业为下属电厂统一制定交易策略、与关联售电公司定向交易、不同企业间串通报价等情形，均违反《电力市场运行基本规则》第十六条，派出机构已依法予以行政处罚。',
+    impact:'辽宁发电及售电企业参与电力市场交易须避免串通报价、集中报价等行为，加强合规管理，否则将面临国家能源局派出机构行政处罚。',
+    createdAt:'2026-12-22'
+  },
+  {
+    id:'d20261222-2', level:'national', field:'storage', top:true,
+    title:'国家能源局关于修订印发《电力并网运行管理规定》的通知',
+    docno:'', org:'国家能源局', date:'2026-12-10',
+    url:'https://www.nea.gov.cn/20261221/c8932da61d244c9e81ce4a5cf870e260/c.html',
+    digest:'国家能源局修订印发《电力并网运行管理规定》，适用于省级及以上电力调度机构直接调度的火电、水电、核电、风电、光伏发电、光热发电、抽水蓄能等发电侧并网主体及可响应调度指令的新型储能，规定调频调压调峰考评、检修管理、黑启动、实施细则修订及电费奖惩等要求，2021年版规定同时废止。',
+    impact:'辽宁风电、光伏及新型储能并网运行须执行新规，调频调压调峰与功率预测偏差纳入考评并通过调整电费奖惩，区域实施细则将修订。',
+    status:'key',
+    createdAt:'2026-12-22'
   }
 ];
