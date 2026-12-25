@@ -26,8 +26,8 @@
 /* 版头两字段：POLICY_UPDATED_AT 每次每日任务运行完成后刷新为本次运行时刻
    （无论有无新增，用于证明检索确已执行）；POLICY_UPDATED_COUNT 为本次新增
    条数（无新增置 0，修改/删除不计）。存量补录类手动入库不动两字段。 */
-window.POLICY_UPDATED_AT = '2026-12-24 14:30';
-window.POLICY_UPDATED_COUNT = 0;
+window.POLICY_UPDATED_AT = '2026-12-25 14:30';
+window.POLICY_UPDATED_COUNT = 1;
 window.POLICY_SEED = [
   {
     id:'s1', level:'national', field:'pricing', top:true,
@@ -1592,5 +1592,15 @@ window.POLICY_SEED = [
     impact:'辽宁风电、光伏及新型储能并网运行须执行新规，调频调压调峰与功率预测偏差纳入考评并通过调整电费奖惩，区域实施细则将修订。',
     status:'key',
     createdAt:'2026-12-22'
+  },
+  {
+    id:'d20261225-1', level:'national', field:'procedure', top:false,
+    stage:'other',
+    title:'2026年第49期电力业务许可公告',
+    docno:'', org:'国家能源局东北监管局', date:'2026-12-21',
+    url:'https://dbj.nea.gov.cn/dtyw/tzgg/202612/t20261224_314970.html',
+    digest:'东北监管局公告2026年12月14日至20日审查通过的告知承诺制企业，发电类16家：大庆圣泉绿色风电新建300MW风电机组准予许可，朝阳市晶澳太阳能、北票中广核长皋风电、中核辽宁核电等辽宁企业准予变更；配售电类1家；承装（修、试）电力设施许可25家，辽宁中伏能源等3家新申请3级准予许可。',
+    impact:'确认辽宁新能源企业电力业务许可变更及承装修试资质审批结果，更新企业证照合规状态，利于项目运营与后续投资建设手续推进。',
+    createdAt:'2026-12-25'
   }
 ];
